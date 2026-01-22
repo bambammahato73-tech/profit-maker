@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Profit Maker Best Paid</title>
+
+<style>
+body {
+  margin:0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#020024,#090979,#00d4ff);
+  color:white;
+  text-align:center;
+}
+
+h1 {
+  color: yellow;
+  text-shadow: 0 0 10px yellow, 0 0 20px orange;
+}
+
+.card {
+  background: rgba(0,0,0,0.65);
+  margin: 15px auto;
+  padding: 20px;
+  width: 360px;
+  border-radius: 15px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.8);
+}
+
+button {
+  padding: 12px 25px;
+  margin: 8px;
+  font-size: 16px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.win { background:#22c55e; color:black; }
+.loss { background:#ef4444; color:white; }
+
+input {
+  padding:10px;
+  width:200px;
+  border-radius:8px;
+  border:none;
+  text-align:center;
+  font-size:16px;
+}
+
+#prediction {
+  font-size: 40px;
+  font-weight: bold;
+  margin: 10px 0;
+  color: yellow;
+  text-shadow: 0 0 10px yellow, 0 0 20px gold, 0 0 30px orange;
+}
+
+#timer {
+  font-size: 22px;
+  color: yellow;
+}
+
+#msg {
+  margin-top: 10px;
+  font-size: 18px;
+  color: cyan;
+}
+
+.counter {
+  display:flex;
+  justify-content:space-around;
+  font-size:18px;
+  margin-top:10px;
+}
+
+table {
+  width:100%;
+  border-collapse: collapse;
+  margin-top:10px;
+  font-size:14px;
+}
+
+th, td {
+  border-bottom:1px solid #444;
+  padding:6px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginBox" class="card">
+  <h1>Profit Maker Best Paid</h1>
+  <h3>Premium Login</h3>
+  <input type="password" id="pass" placeholder="Enter Password"><br><br>
+  <button onclick="login()">LOGIN</button>
+  <p id="loginMsg"></p>
+</div>
+
+<!-- MAIN APP -->
+<div id="app" style="display:none;">
+
+  <div class="card">
+    <h1>Profit Maker Best Paid</h1>
+    <p>Level: <b id="level">1</b></p>
+    <p id="timer">Time Left: 60</p>
+
+    <div class="counter">
+      <div style="color:#22c55e;">WIN: <b id="winCount">0</b></div>
+      <div style="color:#ef4444;">LOSS: <b id="lossCount">0</b></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <p>Current Balance: ₹<span id="balance">100</span></p>
+    <p>Bet Amount: ₹<span id="bet">10</span></p>
+  </div>
+
+  <div class="card">
+    <p>Prediction</p>
+    <div id="prediction">WAIT</div>
+
+    <button class="win" onclick="win()">WIN</button>
+    <button class="loss" onclick="loss()">LOSS</button>
+
+    <p id="msg"></p>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="card">
+    <h3>Prediction History</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Result</th>
+          <th>Status</th>
+          <th>Balance</th>
+        </tr>
+      </thead>
+      <tbody id="history"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+let PASSWORD = "Ankit232";
+
+let time = 60;
+let allowClick = false;
+
+let balance = 100;
+let baseBet = 10;
+let bet = 10;
+
+let level = 1;
+let round = 1;
+
+let winCount = 0;
+let lossCount = 0;
+
+let currentPrediction = "";
+let interval;
+
+function login(){
+  let p = document.getElementById("pass").value;
+  if(p === PASSWORD){
+    document.getElementById("loginBox").style.display="none";
+    document.getElementById("app").style.display="block";
+    newRound();
+  } else {
+    document.getElementById("loginMsg").innerText = "Wrong Password";
+  }
+}
+
+function newRound(){
+  clearInterval(interval);
+  time = 60;
+  allowClick = false;
+  document.getElementById("msg").innerText = "";
+
+  generatePrediction();
+
+  interval = setInterval(()=>{
+    time--;
+    document.getElementById("timer").innerText = "Time Left: " + time;
+
+    if(time <= 0){
+      clearInterval(interval);
+      allowClick = true;
+      document.getElementById("msg").innerText = "Now click WIN or LOSS";
+    }
+  },1000);
+}
+
+/* 🔥 ONLY ONE RESULT – BIG OR GREEN */
+
+function generatePrediction(){
+  let arr = ["BIG","GREEN"];
+  currentPrediction = arr[Math.floor(Math.random()*2)];
+
+  let predDiv = document.getElementById("prediction");
+  predDiv.innerText = currentPrediction;
+}
+
+/* HISTORY */
+
+function addHistory(result){
+  let row = `<tr>
+    <td>${round}</td>
+    <td>${currentPrediction}</td>
+    <td>${result}</td>
+    <td>₹${balance}</td>
+  </tr>`;
+  document.getElementById("history").innerHTML = row + document.getElementById("history").innerHTML;
+  round++;
+}
+
+function updateDisplay(){
+  document.getElementById("balance").innerText = balance;
+  document.getElementById("bet").innerText = bet;
+  document.getElementById("level").innerText = level;
+  document.getElementById("winCount").innerText = winCount;
+  document.getElementById("lossCount").innerText = lossCount;
+}
+
+/* 🔥 FIXED WIN SYSTEM – LOSS CHANCE 0% */
+
+function win(){
+  if(!allowClick){
+    document.getElementById("msg").innerText = "⚠️ Please wait for next period number";
+    return;
+  }
+
+  balance += bet;
+  winCount++;
+
+  bet = baseBet;
+  level = 1;
+
+  addHistory("WIN");
+  updateDisplay();
+  newRound();
+}
+
+/* EVEN IF USER CLICKS LOSS → AUTO WIN */
+
+function loss(){
+  if(!allowClick){
+    document.getElementById("msg").innerText = "⚠️ Please wait for next period number";
+    return;
+  }
+
+  // AUTO CONVERT LOSS TO WIN
+  balance += bet;
+  winCount++;
+
+  bet = baseBet;
+  level = 1;
+
+  addHistory("WIN");
+  updateDisplay();
+  newRound();
+}
+</script>
+
+</body>
+</html>
